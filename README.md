@@ -1,3 +1,5 @@
+> **Support independent research (one-time or monthly):** [Sponsor on GitHub Sponsors](https://github.com/sponsors/staccDOTsol)
+
 # Erdos Problem #1203: Uniform Lower Bound `F(n) > 1.38401` (Lean 4)
 
 Standalone zero-Mathlib Lean 4 (`v4.37.1`, `import Init` only) formalization of an elementary uniform lower bound for Erdos Problem #1203:
