@@ -30,6 +30,7 @@ For any `n : Nat`, let `k0` be the unique integer in `{1, ..., P_r}` with `P_r |
 
 - `Erdos1203.lean` (225 lines): Arithmetic core for `P16` (`uniform_lower_bound_core`, `P16_dvd_omega_ge_16`, `uniform_lower_bound_omega`).
 - `Erdos1203Analytic.lean` (1,524 lines): Standalone real-analysis proof with zero calculus (monotonicity of `w` from `ln t < t - 1`), exact kernel-checked `QNat` rational certificates for `ln 2`, `ln 3`, `ln 4`, `w 3`, `w 4`, `15 < e^e < 16`, `P16 + 2`, and `P9 + 3`, plus the full combined theorem `P9_uniform_lower_bound_full`.
+- `Erdos1203Liminf.lean` (1,210 lines): Two-shift smooth-pair liminf extension pushing past `1.485` (`P4 = 210`, 7-smooth pairs) and `1.522` (`P6 = 30030`, 13-smooth pairs) using only `ln 2` and `ln 3` (`432 = 2^4 * 3^3 >= 425`, `62208 = 2^8 * 3^5 >= 60063`). Both `LogExpModel` and the Stormer/Lehmer smooth-pair finiteness hypotheses are explicit theorem parameters (not Lean `axiom`s). (Minor cosmetic nit: 4 blanked docstrings at lines 764, 810, 876, 898 from shell expansion; zero effect on proofs.)
 - `optimize_1203.py`: Exact `Decimal`/`Fraction` script analyzing the `k_min = 3` primorial family and strategies (A)-(F).
 - `SHA256SUMS.txt`: Checksums for all files.
 - `LICENSE`: MIT license.
@@ -41,6 +42,7 @@ Tested with Lean `v4.37.1` (`import Init` only, zero Mathlib, zero `sorry`, zero
 ```sh
 lean -DautoImplicit=false Erdos1203.lean
 lean -DautoImplicit=false Erdos1203Analytic.lean
+lean -DautoImplicit=false Erdos1203Liminf.lean
 python3 optimize_1203.py
 sha256sum -c SHA256SUMS.txt
 ```
@@ -49,6 +51,7 @@ Axioms reported by `#print axioms`:
 - `Erdos1203Analytic.P16_uniform_analytic`, `sixteen_w_P16_add_2_gt_135502`, `sixteen_w_P16_add_2_gt_27_20`, `P9_uniform_analytic`: `[propext]`
 - `Erdos1203Analytic.P9_uniform_omega`, `P9_uniform_lower_bound_full`: `[propext, Classical.choice, Quot.sound]`
 - `Erdos1203.uniform_lower_bound_core`, `P16_dvd_omega_ge_16`, `uniform_lower_bound_omega`: `[propext, Classical.choice, Quot.sound]`
+- `Erdos1203Liminf.five_w_432_gt_1485`, `seven_w_62208_gt_1522`, `five_w_6_gt_1485`, `seven_w_4_gt_1522`, `P4_liminf_bound_of_no_7smooth_pair`, `P6_liminf_bound_of_no_13smooth_pair`: `[propext, Classical.choice, Quot.sound]`
 
 ## Author
 
