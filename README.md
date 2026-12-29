@@ -30,7 +30,11 @@ For any `n : Nat`, let `k0` be the unique integer in `{1, ..., P_r}` with `P_r |
 
 - `Erdos1203.lean` (225 lines): Arithmetic core for `P16` (`uniform_lower_bound_core`, `P16_dvd_omega_ge_16`, `uniform_lower_bound_omega`).
 - `Erdos1203Analytic.lean` (1,524 lines): Standalone real-analysis proof with zero calculus (monotonicity of `w` from `ln t < t - 1`), exact kernel-checked `QNat` rational certificates for `ln 2`, `ln 3`, `ln 4`, `w 3`, `w 4`, `15 < e^e < 16`, `P16 + 2`, and `P9 + 3`, plus the full combined theorem `P9_uniform_lower_bound_full`.
-- `Erdos1203Liminf.lean` (1,210 lines): Two-shift smooth-pair liminf extension pushing past `1.485` (`P4 = 210`, 7-smooth pairs) and `1.522` (`P6 = 30030`, 13-smooth pairs) using only `ln 2` and `ln 3` (`432 = 2^4 * 3^3 >= 425`, `62208 = 2^8 * 3^5 >= 60063`). Both `LogExpModel` and the Stormer/Lehmer smooth-pair finiteness hypotheses are explicit theorem parameters (not Lean `axiom`s). (Minor cosmetic nit: 4 blanked docstrings at lines 764, 810, 876, 898 from shell expansion; zero effect on proofs.)
+- `Erdos1203Liminf.lean` (1,210 lines): Two-shift smooth-pair liminf extension pushing past `1.485` (`P4 = 210`, 7-smooth pairs) and `1.522` (`P6 = 30030`, 13-smooth pairs) using only `ln 2` and `ln 3` (`432 = 2^4 * 3^3 >= 425`, `62208 = 2^8 * 3^5 >= 60063`). Both `LogExpModel` and the Stormer/Lehmer smooth-pair finiteness hypotheses are explicit theorem parameters (not Lean `axiom`s). Via OEIS `A002071`/`A002072` (Lehmer 1964):
+  - 7-smooth (`P4 = 210`): `A002071(4) = 23` pairs, largest `(4374, 4375)`, so `U = 4375` gives `F(n) > 1.485` for all `n >= 210 * 4375 = 918750`.
+  - 13-smooth (`P6 = 30030`): `A002071(6) = 68` pairs, largest `(123200, 123201)`, so `U = 123201` gives `F(n) > 1.522` for all `n >= 30030 * 123201 = 3699726030`.
+  - Note on uniform optimality: for `n = 0`, `F(0) = sup_{k >= 3} omega(k) * w(k) = 9 * w(P9) = 1.384012740827...`, so the unconditional uniform lower bound `9 * w(P9 + 3) = 1.384012740186...` is within `6.4e-10` of the exact `n = 0` ceiling.
+  - (Minor cosmetic nit in `Erdos1203Liminf.lean`: 4 blanked docstrings at lines 764, 810, 876, 898; zero effect on proofs.)
 - `optimize_1203.py`: Exact `Decimal`/`Fraction` script analyzing the `k_min = 3` primorial family and strategies (A)-(F).
 - `SHA256SUMS.txt`: Checksums for all files.
 - `LICENSE`: MIT license.
