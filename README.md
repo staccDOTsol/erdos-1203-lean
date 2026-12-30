@@ -1,62 +1,60 @@
-# Erdos Problem #1203: Uniform Lower Bound `F(n) > 1.38401` (Lean 4)
+# Erdős #1203 · Uniform lower bounds in Lean 4
 
-Standalone zero-Mathlib Lean 4 (`v4.37.1`, `import Init` only) formalization of an elementary uniform lower bound for Erdos Problem #1203:
+**For every natural number `n`, the analytic model gives a witness with score strictly above `138401/100000`.** The underlying arithmetic existence proof uses only Lean core. The analytic results take explicit logarithm and exponential hypotheses. This repository does not establish divergence of `F(n)`, an optimal uniform constant, or an exact value of `F(0)`.
 
+Write `ω(m)` for the number of distinct prime divisors of a positive integer, `Pᵣ` for the product of the first `r` primes, and
+
+```text
+w(k) = ln(ln k) / ln k
+F(n) = sup over integers k ≥ 3 of ω(n+k) w(k).
 ```
-w(k) = log(log k) / log k
-F(n) = sup_{k >= 3} omega(n + k) * w(k)
-```
 
-where `omega(m)` counts the number of distinct prime divisors of `m`.
+## What Lean checks
 
-## Honest scope note
+| Module | Quantifiers and conclusion |
+|---|---|
+| [Arithmetic](Erdos1203.lean) | For each `n : Nat`, `uniform_lower_bound_core` finds `3 ≤ k ≤ P16+2` with `P16 ∣ n+k`. The theorem `uniform_lower_bound_omega` gives a witness with `ω(n+k) ≥ 16`. |
+| [Analytic](Erdos1203Analytic.lean) | Given its `LogExpModel`, `P16_uniform_analytic` gives `16 w(k) > 135502/100000` throughout that interval. Here `P16 = 32589158477190044730`. |
+| [Analytic](Erdos1203Analytic.lean) | `P9_uniform_omega` gives `4 ≤ k ≤ P9+3` and `ω(n+k) ≥ 9` for each `n`. Under the model, `P9_uniform_analytic` gives `9 w(k) > 138401/100000` on this interval. The combined `P9_uniform_lower_bound_full` states the weighted witness with the weaker lower endpoint `3 ≤ k`. Here `P9 = 223092870`. |
+| [Liminf](Erdos1203Liminf.lean) | Given its own `LogExpModel` and the smooth-pair exclusion below, `P4_liminf_bound_of_no_7smooth_pair` gives a witness in `[6,425]` above `1485/1000` for every `n ≥ 210 U`. The theorem `P6_liminf_bound_of_no_13smooth_pair` gives one in `[4,60063]` above `1522/1000` for every `n ≥ 30030 U`. |
 
-The main open conjecture of Erdos Problem #1203 (`F(n) -> infinity` as `n -> infinity`) **remains open**. This repository establishes an elementary uniform lower bound holding for every natural number `n`, tightening the catalogue's stated `F(n) >= 1 - o(1)` to:
+The two models specify ordered arithmetic, exponential and logarithm laws, and rational bounds from the series for `2 atanh(t)`. Their fields differ. Neither model has a Lean instantiation with the reals here. The conclusions in Lean are about witnesses and inequalities, with the supremum interpretation external to the formalization.
 
-- **Improved bound (`Erdos1203Analytic.lean`, `r = 9`, skipping `k = 3`):**
-  `F(n) >= 9 * w(P9 + 3) = 1.384012740186009516... > 138401 / 100000 = 1.38401 > 27 / 20`
-  where `P9 = 2*3*5*7*11*13*17*19*23 = 223092870` and `P9 + 3 = 223092873`.
-- **Original `P16 + 2` bound (`Erdos1203.lean` + `Erdos1203Analytic.lean`, `r = 16`):**
-  `F(n) >= 16 * w(P16 + 2) = 1.355022941886927603... > 135502 / 100000 > 27 / 20`
-  where `P16 = 32589158477190044730` and `P16 + 2 = 32589158477190044732`.
+For smoothness bound `b = 7` or `13`, the additional premise is that **for every `u ≥ U`**, at least one of `u, u+1` has a prime divisor greater than `b`. The example cutoffs `U = 4375` and `U = 123201` would give thresholds `918750` and `3699726030`, respectively, **if** the corresponding premises hold. The gate leaves both exclusions unproved.
 
-Because Lean 4's core library (`import Init`) does not contain `Real`, `Erdos1203Analytic.lean` uses an explicit `LogExpModel` structure parameter (NOT a Lean `axiom`) over any ordered field `alpha` with `exp` and `ln` satisfying standard elementary laws (`exp 0 = 1`, `exp (x + y) = exp x * exp y`, `0 < exp x`, `ln (exp x) = x`, `exp (ln x) = x` for `x > 0`, `1 + x < exp x` for `x != 0`, and the standard `2 * atanh` power-series lower and upper bounds for `ln (p / q)` with `p > q > 0`). It is not yet instantiated with Mathlib's `Real`.
+## Finite comparisons
 
-## Why `r = 9, k_min = 4` beats `r = 16, k_min = 3`
+[optimize_1203.py](optimize_1203.py) compares lower-bound expressions. A feasible construction gives no upper bound on `F(n)`. For a modulus `M` and start `a ≥ 3`, take `k = a + ((−n−a) mod M)`. It lies in `[a,a+M−1]`. Since `w` increases up to `exp(e)` and then decreases, the smaller endpoint weight gives a lower bound on that entire interval. Denote it by `L(a,M)`.
 
-For any `n : Nat`, let `k0` be the unique integer in `{1, ..., P_r}` with `P_r | (n + k0)`. Shifting `k0 in {1, 2, 3}` to `k = k0 + P_r` avoids `k = 3` (where `w(3) = 0.085606` bottlenecks) and keeps `4 <= k <= P_r + 3` inside `sup_{k >= 3}`. Since `w(4) = 0.235617` is `2.75x` larger than `w(3)`, the optimal primorial drops from `r = 16` (`1.3550229418...`) to `r = 9` (`1.384012740186...`, `+0.02899`).
+| Check | Actual coverage and interpretation |
+|---|---|
+| A | All `r = 1…59` for each of `a = 3, 4`. The largest tested `r L(a,Pᵣ)` occurs at 16 and 9 respectively. Dropping the small weight at 3 changes both endpoints. |
+| B | Minimum integer products over 263,949 nonempty subsets of sizes 1…8 from the first 20 primes. Also 5,080 single replacements, each of the first `r` primes by each of the next 40 for `r = 9,12,16,20,30,40`. At `r = 1,2`, the primorial score already reaches the cap `r w(3)`. No decreasing-weight assumption is applied to these small products. |
+| C | All ordered splits of the first 40 primes into 2, 3 or 4 nonempty consecutive blocks, by choosing cuts among 39 gaps. The 39, 741 and 9,139 splits score `maxⱼ rⱼ L(3,Mⱼ)` for block sizes and products `rⱼ,Mⱼ`. Each block's worst endpoint requires its own residue `−3` or `−2`. The script constructs and checks simultaneous CRT residues. Exactly 277 splits tie the P16 score. Arbitrary groupings are outside this sweep. |
+| D | Two ordered consecutive blocks of sizes `a,b ≥ 1`, `s = a+b = 2…60`, at distances `d = 1,2`. For each distance the script checks 1,770 CRT residues and scores `max(a L(3,Pₛ), b L(3+d,Pₛ))`. Each individual lower bound holds for every admissible common shift. Their maximum need not be the exact worst case. For both distances some splits exceed the unshifted same-total reference at every `s = 2…14`. The separate reference scan is `s = 1…39`. |
+| E | For the 27 lengths in `WINDOWS` from 3 to 30,000, every prime `p ≤ K` divides at least `⌊K/p⌋` numbers among `n+3,…,n+K+2`. The average gives the score `(Σ ⌊K/p⌋ / K) L(3,K)`. |
+| F | Four additional values of `r L(3,Pᵣ)` at `100, 1000, 10000, 20000`, with right endpoint `Pᵣ+2`. No limit follows from these samples. |
 
-## Contents
-
-- `Erdos1203.lean` (225 lines): Arithmetic core for `P16` (`uniform_lower_bound_core`, `P16_dvd_omega_ge_16`, `uniform_lower_bound_omega`).
-- `Erdos1203Analytic.lean` (1,524 lines): Standalone real-analysis proof with zero calculus (monotonicity of `w` from `ln t < t - 1`), exact kernel-checked `QNat` rational certificates for `ln 2`, `ln 3`, `ln 4`, `w 3`, `w 4`, `15 < e^e < 16`, `P16 + 2`, and `P9 + 3`, plus the full combined theorem `P9_uniform_lower_bound_full`.
-- `Erdos1203Liminf.lean` (1,210 lines): Two-shift smooth-pair liminf extension pushing past `1.485` (`P4 = 210`, 7-smooth pairs) and `1.522` (`P6 = 30030`, 13-smooth pairs) using only `ln 2` and `ln 3` (`432 = 2^4 * 3^3 >= 425`, `62208 = 2^8 * 3^5 >= 60063`). Both `LogExpModel` and the Stormer/Lehmer smooth-pair finiteness hypotheses are explicit theorem parameters (not Lean `axiom`s). Via OEIS `A002071`/`A002072` (Lehmer 1964):
-  - 7-smooth (`P4 = 210`): `A002071(4) = 23` pairs, largest `(4374, 4375)`, so `U = 4375` gives `F(n) > 1.485` for all `n >= 210 * 4375 = 918750`.
-  - 13-smooth (`P6 = 30030`): `A002071(6) = 68` pairs, largest `(123200, 123201)`, so `U = 123201` gives `F(n) > 1.522` for all `n >= 30030 * 123201 = 3699726030`.
-  - Note on uniform optimality: for `n = 0`, `F(0) = sup_{k >= 3} omega(k) * w(k) = 9 * w(P9) = 1.384012740827...`, so the unconditional uniform lower bound `9 * w(P9 + 3) = 1.384012740186...` is within `6.4e-10` of the exact `n = 0` ceiling.
-  - (Minor cosmetic nit in `Erdos1203Liminf.lean`: 4 blanked docstrings at lines 764, 810, 876, 898; zero effect on proofs.)
-- `optimize_1203.py`: Exact `Decimal`/`Fraction` script analyzing the `k_min = 3` primorial family and strategies (A)-(F).
-- `SHA256SUMS.txt`: Checksums for all files.
-- `LICENSE`: MIT license.
+All decisions use integers and outward enclosures. After removing a power of two, the log argument `y` lies in `[1,2]`. For `t = (y−1)/(y+1) ≤ 1/3`, sum `2 t^j / j` for odd `j = 1…299`. Bounding the remaining denominators below by 301 gives a geometric tail at most `9/(4·301·3^301)`. Each product and quotient rounds outward at scale `10^140`. The second logarithm uses monotonicity, and division pairs opposite endpoints of positive intervals. Only identical expressions count as ties. Overlap in a required strict comparison fails the run.
 
 ## Verification
 
-Tested with Lean `v4.37.1` (`import Init` only, zero Mathlib, zero `sorry`, zero `native_decide`, zero `axiom` declarations):
+From the checkout root with Lean 4.37.1 and Python 3.10 or newer, run
 
 ```sh
-lean -DautoImplicit=false Erdos1203.lean
-lean -DautoImplicit=false Erdos1203Analytic.lean
-lean -DautoImplicit=false Erdos1203Liminf.lean
-python3 optimize_1203.py
-sha256sum -c SHA256SUMS.txt
+python3 -I -B ci/verify.py
 ```
 
-Axioms reported by `#print axioms`:
-- `Erdos1203Analytic.P16_uniform_analytic`, `sixteen_w_P16_add_2_gt_135502`, `sixteen_w_P16_add_2_gt_27_20`, `P9_uniform_analytic`: `[propext]`
-- `Erdos1203Analytic.P9_uniform_omega`, `P9_uniform_lower_bound_full`: `[propext, Classical.choice, Quot.sound]`
-- `Erdos1203.uniform_lower_bound_core`, `P16_dvd_omega_ge_16`, `uniform_lower_bound_omega`: `[propext, Classical.choice, Quot.sound]`
-- `Erdos1203Liminf.five_w_432_gt_1485`, `seven_w_62208_gt_1522`, `five_w_6_gt_1485`, `seven_w_4_gt_1522`, `P4_liminf_bound_of_no_7smooth_pair`, `P6_liminf_bound_of_no_13smooth_pair`: `[propext, Classical.choice, Quot.sound]`
+The [gate](ci/verify.py) checks the complete manifest before and after execution. It compiles the three `import Init` modules and [independent statement checks](Erdos1203Contract.lean) in a fresh directory with warnings fatal and auto-implicit parameters disabled. It compares every theorem name and exact transitive axiom set with the [reviewed contract](ci/contract.json). The companion must match the complete expected output and emit an identical Lean block for the six analytic endpoint checks. Both invocations require exit zero and empty stderr.
 
-## Author
+The standalone command prints its finite results without writing into the checkout. To keep the JSON, run
 
-Jarett Dunn (@staccoverflow)
+```sh
+out=$(mktemp -d)
+python3 -I -B optimize_1203.py --output-dir "$out"
+shasum -a 256 "$out/optimize_1203_result.json"
+```
+
+The reported digest covers the JSON bytes. Divide interval endpoints and margins by `scale`. The signs `−1, 0, +1` compare the sampled score with `16 w(P16+2)` or `9 w(P9+3)`. The separate `>1.355` field compares with the rational `1355/1000`. The script refuses to overwrite an existing result.
+
+Jarett Dunn (@staccoverflow) · [MIT license](LICENSE)

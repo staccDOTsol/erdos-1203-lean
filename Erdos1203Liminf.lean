@@ -8,19 +8,18 @@ zero `native_decide`, zero custom axioms, strictly standard axioms).
 
 Does NOT overwrite `Erdos1203.lean` or `Erdos1203Analytic.lean`.
 
-Relation to `Erdos1203Analytic.lean`:
-- `Erdos1203Analytic.lean` proves unconditionally for ALL `n : Nat`:
-    `F(n) >= 9 * w(P9 + 3) = 1.384012740186... > 138401 / 100000`.
-- This file proves, using the exact same `LogExpModel` + kernel-checked `QNat`
-  interface (passed as parameters, NOT Lean `axiom`s):
+The analytic module's P9_uniform_lower_bound_full takes its own LogExpModel
+and gives a witness above 138401/100000 for every natural n. This module
+uses a separate LogExpModel with different order and series fields. Its
+two results additionally require the indicated smooth-pair exclusions.
+No numerical cutoff U is established here.
+
   1. `P4_liminf_bound_of_no_7smooth_pair`:
-     Given any `U` such that no pair `(u, u + 1)` with `u >= U` is both 7-smooth
-     (by Stormer 1897 / Lehmer 1964, `U = 4375` suffices), for ALL `n >= 210 * U`
+     Given any `U` such that no pair `(u, u + 1)` with `u >= U` is both 7-smooth, for ALL `n >= 210 * U`
      there exists `k` with `6 <= k <= 425` such that
        `omega (n + k) * w(k) > 1485 / 1000 = 1.485` (`+0.10099` over `1.38401`).
   2. `P6_liminf_bound_of_no_13smooth_pair`:
-     Given any `U` such that no pair `(u, u + 1)` with `u >= U` is both 13-smooth
-     (by Stormer 1897 / Lehmer 1964, finite effective `U` exists), for ALL `n >= 30030 * U`
+     Given any `U` such that no pair `(u, u + 1)` with `u >= U` is both 13-smooth, for ALL `n >= 30030 * U`
      there exists `k` with `4 <= k <= 60063` such that
        `omega (n + k) * w(k) > 1522 / 1000 = 1.522` (`+0.13799` over `1.38401`).
 
@@ -761,7 +760,7 @@ private theorem ln6_lo {α : Type} (M : LogExpModel α) :
   rw [h6, ← add_ofFracM_same M 693147 1098611 1000000]
   exact add_le_addM M h2lo h3lo
 
-/-- Theorem 1 (analytic): . -/
+/-- Right endpoint bound `5 * w(432) > 1485/1000`. -/
 theorem five_w_432_gt_1485 {α : Type} (M : LogExpModel α) :
     M.lt (ofFracM M 1485 1000) (M.mul (ofNatM M 5) (wM M (ofNatM M 432))) := by
   have ⟨h2lo, h2hi⟩ := ln2_bounds M
@@ -807,7 +806,7 @@ theorem five_w_432_gt_1485 {α : Type} (M : LogExpModel α) :
   exact w_lb_of_bounds M (by decide) (by decide) (by decide) (by decide) (by decide)
     hll_lo hL_hi (M.lt_of_lt_of_le _ _ _ (ofFracM_pos M (by decide) (by decide)) hL_lo) (by decide)
 
-/-- Theorem 2 (analytic): . -/
+/-- Right endpoint bound `7 * w(62208) > 1522/1000`. -/
 theorem seven_w_62208_gt_1522 {α : Type} (M : LogExpModel α) :
     M.lt (ofFracM M 1522 1000) (M.mul (ofNatM M 7) (wM M (ofNatM M 62208))) := by
   have ⟨h2lo, h2hi⟩ := ln2_bounds M
@@ -873,7 +872,7 @@ theorem seven_w_62208_gt_1522 {α : Type} (M : LogExpModel α) :
   exact w_lb_of_bounds M (by decide) (by decide) (by decide) (by decide) (by decide)
     hll_lo hL_hi (M.lt_of_lt_of_le _ _ _ (ofFracM_pos M (by decide) (by decide)) hL_lo) (by decide)
 
-/--  (left endpoint for ). -/
+/-- Left endpoint bound `5 * w(6) > 1485/1000`. -/
 theorem five_w_6_gt_1485 {α : Type} (M : LogExpModel α) :
     M.lt (ofFracM M 1485 1000) (M.mul (ofNatM M 5) (wM M (ofNatM M 6))) := by
   have ⟨_, h2hi⟩ := ln2_bounds M
@@ -895,7 +894,7 @@ theorem five_w_6_gt_1485 {α : Type} (M : LogExpModel α) :
   exact w_lb_of_bounds M (by decide) (by decide) (by decide) (by decide) (by decide)
     hll_lo hL_hi (M.lt_of_lt_of_le _ _ _ (ofFracM_pos M (by decide) (by decide)) hL_lo) (by decide)
 
-/--  (left endpoint for ). -/
+/-- Left endpoint bound `7 * w(4) > 1522/1000`. -/
 theorem seven_w_4_gt_1522 {α : Type} (M : LogExpModel α) :
     M.lt (ofFracM M 1522 1000) (M.mul (ofNatM M 7) (wM M (ofNatM M 4))) := by
   have ⟨h2lo, h2hi⟩ := ln2_bounds M
@@ -1050,7 +1049,7 @@ private theorem omega_ge_of_primes_and_extra {ps : List Nat} {pmax m : Nat}
   have hge := countP_ge_of_nodup_subset hmem hsat hnd_all
   simpa [omega, List.length_cons] using hge
 
-/-- Main Theorem 1: Under `no_7smooth_pair U` (Stormer 1897 / Lehmer 1964: `U = 4375`),
+/-- Main Theorem 1: Under `no_7smooth_pair U`,
 for ALL `n >= 210 * U`, there exists `k` with `6 <= k <= 425` such that
 `omega (n + k) * w(k) > 1485 / 1000 = 1.485`. -/
 theorem P4_liminf_bound_of_no_7smooth_pair {α : Type} (M : LogExpModel α)
@@ -1125,7 +1124,7 @@ theorem P4_liminf_bound_of_no_7smooth_pair {α : Type} (M : LogExpModel α)
   exact ⟨k, hk_bounds.1, hk_bounds.2,
     M.lt_of_lt_of_le _ _ _ hw_ge (mul_le_mul_of_nonneg_rightM M (M.le_of_lt _ _ hw_pos) h5_le)⟩
 
-/-- Main Theorem 2: Under `no_13smooth_pair U` (Stormer 1897 / Lehmer 1964),
+/-- Main Theorem 2: Under `no_13smooth_pair U`,
 for ALL `n >= 30030 * U`, there exists `k` with `4 <= k <= 60063` such that
 `omega (n + k) * w(k) > 1522 / 1000 = 1.522`. -/
 theorem P6_liminf_bound_of_no_13smooth_pair {α : Type} (M : LogExpModel α)

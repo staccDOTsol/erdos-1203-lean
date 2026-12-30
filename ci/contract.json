@@ -1,0 +1,863 @@
+{
+  "proofs": {
+    "Erdos1203.lean": {
+      "Erdos1203.P16_dvd_omega_ge_16": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.P16_eq_listProd": [],
+      "Erdos1203.countP_eraseP_of_decide_eq": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.countP_eraseP_of_decide_eq._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.countP_ge_of_nodup_subset": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.countP_ge_of_nodup_subset._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.countP_ge_of_nodup_subset._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.listProd.eq_1": [],
+      "Erdos1203.listProd.eq_2": [],
+      "Erdos1203.listProd.eq_def": [],
+      "Erdos1203.listProd.match_1.congr_eq_1": [],
+      "Erdos1203.listProd.match_1.congr_eq_2": [],
+      "Erdos1203.mem_dvd_listProd": [
+        "propext"
+      ],
+      "Erdos1203.mem_primes16_dvd_P16": [
+        "propext"
+      ],
+      "Erdos1203.mem_primes16_dvd_listProd": [
+        "propext"
+      ],
+      "Erdos1203.omega.eq_1": [
+        "propext"
+      ],
+      "Erdos1203.primes16_isPrime": [
+        "propext"
+      ],
+      "Erdos1203.primes16_length": [],
+      "Erdos1203.primes16_nodup": [],
+      "Erdos1203.primes16_sorted": [],
+      "Erdos1203.uniform_lower_bound_core": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.uniform_lower_bound_core._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.uniform_lower_bound_core._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.uniform_lower_bound_core._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.uniform_lower_bound_core._proof_1_4": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.uniform_lower_bound_core._proof_1_5": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.uniform_lower_bound_core._proof_1_6": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.uniform_lower_bound_core._proof_1_7": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.uniform_lower_bound_core._proof_1_8": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.uniform_lower_bound_omega": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203.uniform_lower_bound_omega._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203.0.Erdos1203.listProd.match_1.eq_1": [],
+      "_private.Erdos1203.0.Erdos1203.listProd.match_1.eq_2": []
+    },
+    "Erdos1203Analytic.lean": {
+      "Erdos1203Analytic.LogExpModel.add_assoc": [],
+      "Erdos1203Analytic.LogExpModel.add_comm": [],
+      "Erdos1203Analytic.LogExpModel.add_le_add_left": [],
+      "Erdos1203Analytic.LogExpModel.add_lt_add_left": [],
+      "Erdos1203Analytic.LogExpModel.add_neg": [],
+      "Erdos1203Analytic.LogExpModel.add_zero": [],
+      "Erdos1203Analytic.LogExpModel.atanh_lower": [],
+      "Erdos1203Analytic.LogExpModel.atanh_upper": [],
+      "Erdos1203Analytic.LogExpModel.exp_add": [],
+      "Erdos1203Analytic.LogExpModel.exp_ln": [],
+      "Erdos1203Analytic.LogExpModel.exp_pos": [],
+      "Erdos1203Analytic.LogExpModel.exp_zero": [],
+      "Erdos1203Analytic.LogExpModel.le_antisymm": [],
+      "Erdos1203Analytic.LogExpModel.le_of_lt": [],
+      "Erdos1203Analytic.LogExpModel.le_refl": [],
+      "Erdos1203Analytic.LogExpModel.le_total": [],
+      "Erdos1203Analytic.LogExpModel.le_trans": [],
+      "Erdos1203Analytic.LogExpModel.ln_exp": [],
+      "Erdos1203Analytic.LogExpModel.lt_irrefl": [],
+      "Erdos1203Analytic.LogExpModel.lt_of_le_of_lt": [],
+      "Erdos1203Analytic.LogExpModel.lt_of_lt_of_le": [],
+      "Erdos1203Analytic.LogExpModel.lt_or_eq_of_le": [],
+      "Erdos1203Analytic.LogExpModel.lt_trans": [],
+      "Erdos1203Analytic.LogExpModel.mk.inj": [],
+      "Erdos1203Analytic.LogExpModel.mk.injEq": [
+        "propext"
+      ],
+      "Erdos1203Analytic.LogExpModel.mk.sizeOf_spec": [],
+      "Erdos1203Analytic.LogExpModel.mul_add": [],
+      "Erdos1203Analytic.LogExpModel.mul_assoc": [],
+      "Erdos1203Analytic.LogExpModel.mul_comm": [],
+      "Erdos1203Analytic.LogExpModel.mul_inv": [],
+      "Erdos1203Analytic.LogExpModel.mul_le_mul_of_nonneg_left": [],
+      "Erdos1203Analytic.LogExpModel.mul_lt_mul_of_pos_left": [],
+      "Erdos1203Analytic.LogExpModel.mul_one": [],
+      "Erdos1203Analytic.LogExpModel.one_add_lt_exp": [],
+      "Erdos1203Analytic.LogExpModel.zero_ne_one": [],
+      "Erdos1203Analytic.P16_uniform_analytic": [
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_dvd_omega_ge_9": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_eq_listProd": [],
+      "Erdos1203Analytic.P9_uniform_analytic": [
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_uniform_lower_bound_full": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_uniform_lower_bound_full._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_uniform_omega": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_uniform_omega._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_uniform_omega._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_uniform_omega._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_uniform_omega._proof_1_4": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_uniform_omega._proof_1_5": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_uniform_omega._proof_1_6": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.P9_uniform_omega._proof_1_7": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.QNat.add._proof_1": [],
+      "Erdos1203Analytic.QNat.hden": [],
+      "Erdos1203Analytic.QNat.mk.inj": [],
+      "Erdos1203Analytic.QNat.mk.injEq": [
+        "propext"
+      ],
+      "Erdos1203Analytic.QNat.mk.sizeOf_spec": [],
+      "Erdos1203Analytic.QNat.pow._proof_1": [],
+      "Erdos1203Analytic.QNat.pow.match_1.congr_eq_1": [],
+      "Erdos1203Analytic.QNat.pow.match_1.congr_eq_2": [],
+      "Erdos1203Analytic.add_le_add_rightM": [],
+      "Erdos1203Analytic.add_lt_add_M": [],
+      "Erdos1203Analytic.add_lt_add_rightM": [],
+      "Erdos1203Analytic.add_mulM": [],
+      "Erdos1203Analytic.atanhRemQ._proof_1": [],
+      "Erdos1203Analytic.atanhSumQ._proof_1": [],
+      "Erdos1203Analytic.countP_eraseP_of_decide_eq": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.countP_eraseP_of_decide_eq._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.countP_ge_of_nodup_subset": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.countP_ge_of_nodup_subset._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Analytic.div_posM": [],
+      "Erdos1203Analytic.ee_bounds": [
+        "propext"
+      ],
+      "Erdos1203Analytic.exp_strictMonoM": [],
+      "Erdos1203Analytic.inv_mulM": [],
+      "Erdos1203Analytic.inv_posM": [],
+      "Erdos1203Analytic.listProd.eq_1": [],
+      "Erdos1203Analytic.listProd.eq_2": [],
+      "Erdos1203Analytic.listProd.eq_def": [],
+      "Erdos1203Analytic.listProd.match_1.congr_eq_1": [],
+      "Erdos1203Analytic.listProd.match_1.congr_eq_2": [],
+      "Erdos1203Analytic.ln2_hi": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln2_lo": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln3_hi": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln3_lo": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_3_2_hi": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_3_2_lo": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_4_3_hi": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_4_3_lo": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_P16_add_2_bounds": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_P9_add_3_bounds": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_divM": [],
+      "Erdos1203Analytic.ln_div_self_strictDec": [],
+      "Erdos1203Analytic.ln_div_self_strictInc": [],
+      "Erdos1203Analytic.ln_invM": [],
+      "Erdos1203Analytic.ln_le_of_leM": [],
+      "Erdos1203Analytic.ln_ln_P16_add_2_bounds": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_ln_P9_add_3_bounds": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_lt_sub_oneM": [],
+      "Erdos1203Analytic.ln_mulM": [],
+      "Erdos1203Analytic.ln_mul_ofNat_gt": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_mul_ofNat_lt": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_oneM": [],
+      "Erdos1203Analytic.ln_powM_eq": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_pow_natM": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_pow_ofNat": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_ratio_gt": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_ratio_lt": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ln_strictMonoM": [],
+      "Erdos1203Analytic.lt_of_mul_lt_mul_leftM": [],
+      "Erdos1203Analytic.lt_of_sub_posM": [],
+      "Erdos1203Analytic.mem_dvd_listProd": [
+        "propext"
+      ],
+      "Erdos1203Analytic.mul_le_mul_of_nonneg_rightM": [],
+      "Erdos1203Analytic.mul_lt_mul_of_pos_rightM": [],
+      "Erdos1203Analytic.mul_posM": [],
+      "Erdos1203Analytic.mul_zeroM": [],
+      "Erdos1203Analytic.nat_mul_w_gt": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ne_zero_of_posM": [],
+      "Erdos1203Analytic.neg_addM": [],
+      "Erdos1203Analytic.nine_w_P9_add_3_gt_138401": [
+        "propext"
+      ],
+      "Erdos1203Analytic.nine_w_P9_add_3_gt_27_20": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofFracM_add": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofFracM_div": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofFracM_le_ofFracM": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofFracM_lt_ofFracM": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofFracM_mul": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofFracM_one": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofFracM_pos": [],
+      "Erdos1203Analytic.ofFracM_sub": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofNatM.eq_1": [],
+      "Erdos1203Analytic.ofNatM.eq_2": [],
+      "Erdos1203Analytic.ofNatM.eq_def": [],
+      "Erdos1203Analytic.ofNatM_add": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofNatM_div_eq_ofFracM": [],
+      "Erdos1203Analytic.ofNatM_lt_ofNatM": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofNatM_mul": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofNatM_mul_ofFracM": [
+        "propext"
+      ],
+      "Erdos1203Analytic.ofNatM_ne_zero": [],
+      "Erdos1203Analytic.ofNatM_pos": [],
+      "Erdos1203Analytic.omega.eq_1": [
+        "propext"
+      ],
+      "Erdos1203Analytic.one_mulM": [],
+      "Erdos1203Analytic.powM.eq_1": [],
+      "Erdos1203Analytic.powM.eq_2": [],
+      "Erdos1203Analytic.powM.eq_def": [],
+      "Erdos1203Analytic.powM_eq_ofNat": [
+        "propext"
+      ],
+      "Erdos1203Analytic.primes9_isPrime": [
+        "propext"
+      ],
+      "Erdos1203Analytic.primes9_length": [],
+      "Erdos1203Analytic.primes9_nodup": [],
+      "Erdos1203Analytic.sixteen_w_P16_add_2_gt_135502": [
+        "propext"
+      ],
+      "Erdos1203Analytic.sixteen_w_P16_add_2_gt_27_20": [
+        "propext"
+      ],
+      "Erdos1203Analytic.subM.eq_1": [],
+      "Erdos1203Analytic.sub_lt_sub_M": [],
+      "Erdos1203Analytic.sub_pos_of_ltM": [],
+      "Erdos1203Analytic.w3_lower": [
+        "propext"
+      ],
+      "Erdos1203Analytic.w4_lower": [
+        "propext"
+      ],
+      "Erdos1203Analytic.w_P16_add_2_lt_w3": [
+        "propext"
+      ],
+      "Erdos1203Analytic.w_P9_add_3_lt_w4": [
+        "propext"
+      ],
+      "Erdos1203Analytic.w_lt_ofFrac": [
+        "propext"
+      ],
+      "Erdos1203Analytic.w_strictDec_on": [],
+      "Erdos1203Analytic.w_strictInc_on": [],
+      "Erdos1203Analytic.zero_addM": [],
+      "Erdos1203Analytic.zero_lt_oneM": [],
+      "Erdos1203Analytic.zero_mulM": [],
+      "_private.Erdos1203Analytic.0.Erdos1203Analytic.QNat.pow.match_1.eq_1": [],
+      "_private.Erdos1203Analytic.0.Erdos1203Analytic.QNat.pow.match_1.eq_2": [],
+      "_private.Erdos1203Analytic.0.Erdos1203Analytic.listProd.match_1.eq_1": [],
+      "_private.Erdos1203Analytic.0.Erdos1203Analytic.listProd.match_1.eq_2": []
+    },
+    "Erdos1203Liminf.lean": {
+      "Erdos1203Liminf.LogExpModel.add_assoc": [],
+      "Erdos1203Liminf.LogExpModel.add_comm": [],
+      "Erdos1203Liminf.LogExpModel.add_le_add_left": [],
+      "Erdos1203Liminf.LogExpModel.add_lt_add_left": [],
+      "Erdos1203Liminf.LogExpModel.add_neg": [],
+      "Erdos1203Liminf.LogExpModel.add_zero": [],
+      "Erdos1203Liminf.LogExpModel.exp_add": [],
+      "Erdos1203Liminf.LogExpModel.exp_ln": [],
+      "Erdos1203Liminf.LogExpModel.exp_pos": [],
+      "Erdos1203Liminf.LogExpModel.exp_zero": [],
+      "Erdos1203Liminf.LogExpModel.le_of_lt": [],
+      "Erdos1203Liminf.LogExpModel.le_refl": [],
+      "Erdos1203Liminf.LogExpModel.le_total": [],
+      "Erdos1203Liminf.LogExpModel.le_trans": [],
+      "Erdos1203Liminf.LogExpModel.ln_div_ge_atanhLo": [],
+      "Erdos1203Liminf.LogExpModel.ln_div_le_atanhHi": [],
+      "Erdos1203Liminf.LogExpModel.ln_exp": [],
+      "Erdos1203Liminf.LogExpModel.lt_irrefl": [],
+      "Erdos1203Liminf.LogExpModel.lt_of_le_of_lt": [],
+      "Erdos1203Liminf.LogExpModel.lt_of_lt_of_le": [],
+      "Erdos1203Liminf.LogExpModel.lt_or_eq_of_le": [],
+      "Erdos1203Liminf.LogExpModel.lt_trans": [],
+      "Erdos1203Liminf.LogExpModel.mk.inj": [],
+      "Erdos1203Liminf.LogExpModel.mk.injEq": [
+        "propext"
+      ],
+      "Erdos1203Liminf.LogExpModel.mk.sizeOf_spec": [],
+      "Erdos1203Liminf.LogExpModel.mul_add": [],
+      "Erdos1203Liminf.LogExpModel.mul_assoc": [],
+      "Erdos1203Liminf.LogExpModel.mul_comm": [],
+      "Erdos1203Liminf.LogExpModel.mul_inv": [],
+      "Erdos1203Liminf.LogExpModel.mul_le_mul_of_nonneg_left": [],
+      "Erdos1203Liminf.LogExpModel.mul_lt_mul_of_pos_left": [],
+      "Erdos1203Liminf.LogExpModel.mul_one": [],
+      "Erdos1203Liminf.LogExpModel.one_add_lt_exp": [],
+      "Erdos1203Liminf.LogExpModel.zero_lt_one": [],
+      "Erdos1203Liminf.P4_liminf_bound_of_no_7smooth_pair": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P4_liminf_bound_of_no_7smooth_pair._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P4_liminf_bound_of_no_7smooth_pair._proof_1_12": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P4_liminf_bound_of_no_7smooth_pair._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P4_liminf_bound_of_no_7smooth_pair._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P4_liminf_bound_of_no_7smooth_pair._proof_1_4": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P4_liminf_bound_of_no_7smooth_pair._proof_1_5": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P4_liminf_bound_of_no_7smooth_pair._proof_1_6": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P4_liminf_bound_of_no_7smooth_pair._proof_1_7": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P4_liminf_bound_of_no_7smooth_pair._proof_1_8": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P6_liminf_bound_of_no_13smooth_pair": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P6_liminf_bound_of_no_13smooth_pair._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P6_liminf_bound_of_no_13smooth_pair._proof_1_12": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P6_liminf_bound_of_no_13smooth_pair._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P6_liminf_bound_of_no_13smooth_pair._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P6_liminf_bound_of_no_13smooth_pair._proof_1_4": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P6_liminf_bound_of_no_13smooth_pair._proof_1_5": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P6_liminf_bound_of_no_13smooth_pair._proof_1_6": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P6_liminf_bound_of_no_13smooth_pair._proof_1_7": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.P6_liminf_bound_of_no_13smooth_pair._proof_1_8": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.QNat.add._proof_1": [],
+      "Erdos1203Liminf.QNat.hden": [],
+      "Erdos1203Liminf.QNat.mk.inj": [],
+      "Erdos1203Liminf.QNat.mk.injEq": [
+        "propext"
+      ],
+      "Erdos1203Liminf.QNat.mk.sizeOf_spec": [],
+      "Erdos1203Liminf.QNat.pow._proof_1": [],
+      "Erdos1203Liminf.QNat.pow.match_1.congr_eq_1": [],
+      "Erdos1203Liminf.QNat.pow.match_1.congr_eq_2": [],
+      "Erdos1203Liminf.atanhRemQ._proof_1": [],
+      "Erdos1203Liminf.atanhSumQ._proof_1": [],
+      "Erdos1203Liminf.five_w_432_gt_1485": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.five_w_6_gt_1485": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.isPrimeB_iff": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.isPrimeB_iff._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.isPrimeB_iff._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.isPrimeB_iff._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.isPrimeB_iff._proof_1_4": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.isPrimeB_iff._proof_1_5": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.isPrimeB_iff._proof_1_6": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.isPrimeB_iff._proof_1_7": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.isPrimeB_iff._proof_1_8": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.ofNatAux.eq_1": [],
+      "Erdos1203Liminf.ofNatAux.eq_2": [],
+      "Erdos1203Liminf.ofNatAux.eq_def": [],
+      "Erdos1203Liminf.ofNatM.eq_1": [],
+      "Erdos1203Liminf.omega.eq_1": [
+        "propext"
+      ],
+      "Erdos1203Liminf.primes4.eq_1": [],
+      "Erdos1203Liminf.primes6.eq_1": [],
+      "Erdos1203Liminf.seven_w_4_gt_1522": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.seven_w_62208_gt_1522": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Liminf.wM_ge_min_endpoints": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.QNat.pow.match_1.eq_1": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.QNat.pow.match_1.eq_2": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.add_le_addM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.add_mulM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.add_ofFracM_same": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.countP_eraseP_of_eq": [
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.countP_ge_of_nodup_subset": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.countP_ge_of_nodup_subset._proof_1_3": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.exp_lt_expM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.inv_le_invM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.inv_mul_eqM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.inv_ofFracM_eq": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.inv_posM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln2_bounds": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln3_bounds": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln6_lo": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln_div_eq_subM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln_div_ge_cross": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln_div_le_cross": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln_div_self_strict_anti": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln_div_self_strict_mono": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln_invM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln_le_lnM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln_lt_lnM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln_mulM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ln_two_pow_three_pow": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.mem_dvd_listProd": [
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.mul_le_mul_of_nonneg_rightM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.mul_lt_mul_of_pos_rightM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.mul_nat_ofFracM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.mul_negM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.mul_ofFracM_div": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.mul_zeroM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ne_zero_of_posM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.neg_addM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofFracM_le_of_cross": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofFracM_lt_of_cross": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofFracM_pos": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofNatM_add": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofNatM_le_ofNatM": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofNatM_le_ofNatM._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofNatM_lt_ofNatM": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofNatM_lt_ofNatM._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofNatM_lt_ofNatM._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofNatM_mul": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofNatM_pos": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.ofNatM_pos._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.omega_ge_of_primes_and_extra": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.omega_ge_of_primes_and_extra._proof_1_1": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.omega_ge_of_primes_and_extra._proof_1_2": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.one_mulM": [],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.w_lb_of_bounds": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "_private.Erdos1203Liminf.0.Erdos1203Liminf.zero_addM": []
+    },
+    "Erdos1203Contract.lean": {
+      "Erdos1203Contract.analytic16": [
+        "propext"
+      ],
+      "Erdos1203Contract.arithmetic16": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Contract.conditional4": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Contract.conditional6": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "Erdos1203Contract.uniform9": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  },
+  "smoke": [
+    {
+      "source": "optimize_1203.py",
+      "args": [],
+      "stdout": "Prime sieve <=230000 count=20437 p20000=224737\nScale=10\\^140 atanh terms=150 reduced log tail <= 1 scaled unit\\(s\\)\n16\\*w\\(32589158477190044732\\) > 135502/100000 margin >= 0\\.000002941886927603\n9\\*w\\(223092873\\) > 138401/100000 margin >= 0\\.000002740186009516\n5\\*w\\(6\\) > 1485/1000 margin >= 0\\.142445231345474455\n5\\*w\\(432\\) > 1485/1000 margin >= 0\\.000640030763165999\n7\\*w\\(4\\) > 1522/1000 margin >= 0\\.127317694692858350\n7\\*w\\(62208\\) > 1522/1000 margin >= 0\\.000847867353316946\nFinite score comparisons against 16\\*w\\(P16\\+2\\) and 9\\*w\\(P9\\+3\\)\nA r=1\\.\\.59 k_min=3 count=59 first_best=16 ties=1 score>=1\\.355022941886927603 >1\\.355=True vs_P16=\\+0 vs_P9=\\-1\nA r=1\\.\\.59 k_min=4 count=59 first_best=9 ties=1 score>=1\\.384012740186009516 >1\\.355=True vs_P16=\\+1 vs_P9=\\+0\nB products only first 20 r=1\\.\\.8 subsets=263949 next 40 r=\\[9, 12, 16, 20, 30, 40\\] swaps=5080\nC consecutive blocks of 40 m=2 count=39 first_best=\\(16, 24\\) ties=1 score>=1\\.355022941886927603 >1\\.355=True vs_P16=\\+0 vs_P9=\\-1\nC consecutive blocks of 40 m=3 count=741 first_best=\\(16, 1, 23\\) ties=23 score>=1\\.355022941886927603 >1\\.355=True vs_P16=\\+0 vs_P9=\\-1\nC consecutive blocks of 40 m=4 count=9139 first_best=\\(16, 1, 1, 22\\) ties=253 score>=1\\.355022941886927603 >1\\.355=True vs_P16=\\+0 vs_P9=\\-1\nD unshifted reference r=1\\.\\.39 count=39 first_best=16 ties=1 score>=1\\.355022941886927603 >1\\.355=True vs_P16=\\+0 vs_P9=\\-1\nD total=2\\.\\.60 d=1 count=1770 first_best=\\(20, 1\\) ties=1 score>=1\\.271400106968081426 >1\\.355=False vs_P16=\\-1 vs_P9=\\-1\n  exceeds same\\-total reference at \\[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14\\]\nD total=2\\.\\.60 d=2 count=1770 first_best=\\(20, 1\\) ties=1 score>=1\\.271400106968081426 >1\\.355=False vs_P16=\\-1 vs_P9=\\-1\n  exceeds same\\-total reference at \\[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14\\]\nE sampled \\[3,K\\+2\\] count=27 first_best=30000 ties=1 score>=0\\.218166946750369855 >1\\.355=False vs_P16=\\-1 vs_P9=\\-1\nF sampled r=100 P_r\\+2 family score>=1\\.230916095595503626\nF sampled r=1000 P_r\\+2 family score>=1\\.147353720604180348\nF sampled r=10000 P_r\\+2 family score>=1\\.106970639104987231\nF sampled r=20000 P_r\\+2 family score>=1\\.098836284501720498\nUnresolved: global optimality, unsampled splits, shifts and windows, asymptotic limit, divergence of F\\(n\\), real model instances, smooth\\-pair exclusions for specific cutoffs\nfinite_checks_passed JSON SHA256=86b7cc9ea65d30cae9ea846fbadae27ca7487b62c4ca171d3a1be783accf2015\n",
+      "stderr": ""
+    },
+    {
+      "source": "optimize_1203.py",
+      "args": [
+        "--lean-spec"
+      ],
+      "embedded": [
+        "Erdos1203Contract.lean",
+        "-- BEGIN numerical checks",
+        "-- END numerical checks"
+      ],
+      "stderr": ""
+    }
+  ]
+}

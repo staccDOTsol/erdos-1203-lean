@@ -5,7 +5,7 @@ Standalone Lean 4 (no Mathlib), import Init only.
 
 Statement.  Let ω(m) count the number of distinct prime divisors of m and set
 
-    w(k) = log(log k) / log k,    F(n) = max_k ω(n + k) * w(k).
+    w(k) = log(log k) / log k,    F(n) = sup_{k ≥ 3} ω(n + k) * w(k).
 
 The elementary bound proved here is the purely arithmetic part:
 
@@ -17,13 +17,10 @@ The elementary bound proved here is the purely arithmetic part:
 
       F(n) ≥ 16 * w(P16 + 2) = 1.3550229418869276...  > 27/20.
 
-The analytic step (monotonicity of w and the exact value 16*w(P16+2) > 27/20)
-is real analysis and is therefore stated but not developed here, because the
-real numbers and the logarithm are not present in the core library.  It is
-certified separately with exact rational arithmetic (see optimize_1203.py and
-RESULT.json).  The arithmetic core below is fully formalized with 0 `sorry`,
-0 `native_decide`, and only the three standard axioms (propext, Quot.sound,
-Classical.choice).
+The analytic step above uses the separate LogExpModel hypothesis in
+Erdos1203Analytic.lean. Its P16_uniform_analytic proves the strict floor
+135502/100000 on this interval. The finite searches in optimize_1203.py
+are independent of the proof.
 -/
 
 import Init
@@ -210,14 +207,10 @@ theorem uniform_lower_bound_omega (n : Nat) :
   refine ⟨k, hk1, hk2, ?_⟩
   exact P16_dvd_omega_ge_16 (by omega) hk3
 
-/-! ### The optimal r = 16 (arithmetic part: first r primes minimize the product) -/
+/-! ### Ordering of the fixed list
 
-/- The product of the first `r` primes is the least product of any `r` distinct
-primes, so it maximizes w(P + 2) and hence the bound r * w(P + 2).  We record
-the exchange fact used: for distinct primes q with q ≥ p (the p-th prime) the
-product only grows.  This is formalized here as a monotonicity statement about
-the sorted prime list; the full "first r primes are optimal" is certified by
-exact arithmetic in optimize_1203.py. -/
+This concerns only primes16. It gives no optimality result over prime choices
+or over r. In particular, the smaller endpoint weight can occur at k = 3. -/
 
 /-- The first 16 primes are strictly increasing, hence sorted and nodup. -/
 theorem primes16_sorted : primes16.Pairwise (· < ·) := by decide

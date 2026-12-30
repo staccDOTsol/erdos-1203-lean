@@ -1,257 +1,424 @@
 #!/usr/bin/env python3
-"""
-Erdos #1203 uniform-bound optimization search (extended).
-
-Goal: determine whether any of the following elementary strategies strictly
-beats the uniform lower bound
-
-    F(n) >= 16 * w(P_16 + 2) = 1.3550229418869276037966757274...
-
-from ds41/erdos_1203, where w(k) = log(log k)/log k and P_r is the primorial
-(product of the first r primes):
-
-  (A) single-modulus primorial family r * min(w(3), w(P_r + 2))
-  (B) non-consecutive prime subsets (not necessarily the first r primes)
-  (C) CRT / multiple disjoint residue classes (multi-moduli)
-  (D) multi-shift: consecutive (and non-consecutive) shifts via CRT
-  (E) sieve / averaging over a window of shifts
-  (F) asymptotic liminf (r -> infinity and large-n behaviour)
-
-Exact arithmetic via the stdlib `decimal` module (80 digit precision) and
-`fractions.Fraction` for certified rational comparisons.  No third-party deps.
-
-Conclusion: none of (A)-(F) strictly improves on 1.3550229418... ; r = 16 is
-the exact optimum of the primorial family, and the elementary families tend to
-1 as r -> infinity.  The uniform bound 16 * w(P_16 + 2) > 27/20 is formalized
-in Erdos1203.lean.
-"""
-from decimal import Decimal, getcontext
+"""Finite comparisons for Erdős #1203. No inference about unsampled cases."""
+import argparse
 from fractions import Fraction
+from functools import cache
+from hashlib import sha256
+from itertools import combinations
 import json
+from math import comb, isqrt, prod
+from pathlib import Path
+import sys
+from typing import NamedTuple
 
-getcontext().prec = 80
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
 
 def primes_upto(n):
-    s = [True] * (n + 1)
-    s[0] = s[1] = False
-    for i in range(2, int(n ** 0.5) + 1):
-        if s[i]:
-            for j in range(i * i, n + 1, i):
-                s[j] = False
-    return [i for i in range(n + 1) if s[i]]
+    sieve = bytearray([1]) * (n + 1)
+    sieve[:2] = b'\0\0'
+    for p in range(2, isqrt(n) + 1):
+        if sieve[p]:
+            for m in range(p * p, n + 1, p):
+                sieve[m] = 0
+    return [p for p, prime in enumerate(sieve) if prime]
 
-PRIMES = primes_upto(230000)  # enough for r up to ~20000 (p_20000 = 224737)
 
+PRIMES = primes_upto(230000)
+
+
+@cache
 def primorial(r):
-    p = 1
-    for q in PRIMES[:r]:
-        p *= q
-    return p
+    require(1 <= r <= len(PRIMES), f'missing primes for r={r}')
+    return prod(PRIMES[:r])
 
-def w_rat(x):
-    """w(x) = log(log x)/log x for exact integer x >= 3, via Decimal."""
-    lx = Decimal(x).ln()
-    return lx.ln() / lx
 
-# certified rational comparison helper (no float rounding)
-def frac_of(frac):
-    return Decimal(frac.numerator) / Decimal(frac.denominator)
+# Integer intervals in units of 1/S. At s=60 even the shift by one can
+# change the score in the 120th decimal place.
+PLACES = 140
+S = 10 ** PLACES
+TERMS = 150
+
+
+def ceil_div(a, b):
+    return -(-a // b)
+
+
+# For t <= 1/3 the tail of 2*atanh(t) from odd power j onward is at most
+# 2*(1/3)^j / (j*(1-1/9)). Round the bound outward in scaled units.
+J = 2 * TERMS + 1
+TAIL = ceil_div(9 * S, 4 * J * 3**J)
+
+
+def log_reduced(p, q):
+    """Enclose S*ln(p/q) for 1 <= p/q <= 2, via nonnegative terms."""
+    require(0 < q <= p <= 2*q, 'log reduction outside [1,2]')
+    # t=(p-q)/(p+q). Bound t and t^2 before forming successive odd powers.
+    n, d = (p-q)*S, p+q
+    lo, hi = n // d, ceil_div(n, d)
+    square_lo, square_hi = lo*lo // S, ceil_div(hi*hi, S)
+    lower, upper = 0, TAIL
+    for j in range(1, J, 2):
+        lower += (2*lo) // j
+        upper += ceil_div(2*hi, j)
+        lo, hi = (lo*square_lo) // S, ceil_div(hi*square_hi, S)
+    return lower, upper
+
+
+LN2 = log_reduced(2, 1)
+
+
+def log_ratio(p, q):
+    """Enclose S*ln(p/q) by factoring out an exact power of two."""
+    require(p >= q > 0, 'expected ratio >= 1')
+    e = p.bit_length() - q.bit_length()
+    if (q << e) > p:
+        e -= 1
+    lo, hi = log_reduced(p, q << e)
+    return e*LN2[0] + lo, e*LN2[1] + hi
+
+
+@cache
+def weight(x):
+    require(x >= 3, 'inadmissible shift')
+    lo, hi = log_ratio(x, 1)
+    require(hi >= lo > S, 'unresolved positive log')
+    # ln is increasing. Divide the lower numerator by the upper denominator
+    # and conversely. All quantities are positive.
+    a, b = log_ratio(lo, S)[0], log_ratio(hi, S)[1]
+    require(b >= a > 0, 'unresolved positive log-log')
+    return (S*a) // hi, ceil_div(S*b, lo)
+
+
+class Score(NamedTuple):
+    """The exact expression factor * w(x), including its symbolic tie key."""
+    factor: int | Fraction
+    x: int
+
+    @cache
+    def bounds(self):
+        a, b = weight(self.x)
+        p, q = self.factor.numerator, self.factor.denominator
+        require(p > 0, 'nonpositive score multiplier')
+        return (p*a) // q, ceil_div(p*b, q)
+
+    def compare(self, other):
+        if self == other:
+            return 0
+        lo, hi = self.bounds()
+        a, b = other.bounds()
+        if lo > b:
+            return 1
+        if hi < a:
+            return -1
+        raise ValueError('unresolved score comparison (overlapping enclosures)')
+
+    def above(self, p, q):
+        lo, hi = self.bounds()
+        require(q > 0, 'invalid threshold denominator')
+        if lo*q > p*S:
+            return True
+        if hi*q <= p*S:
+            return False
+        raise ValueError(f'unresolved comparison to {p}/{q}')
+
+
+def endpoint(factor, left, length):
+    """Minimum over exactly length admissible shifts, using unimodality."""
+    require(left >= 3 and length > 0, 'invalid shift interval')
+    right = left + length - 1
+    a, b = Score(factor, left), Score(factor, right)
+    return a if a.compare(b) <= 0 else b
+
+
+def maximum(scores):
+    it = iter(scores)
+    best = next(it)
+    for score in it:
+        if score.compare(best) > 0:
+            best = score
+    return best
+
+
+# These parameters drive both the independent numerical comparisons and
+# the Lean declarations replayed by the embedded smoke contract.
+# (r, minimum k, floor numerator, floor denominator)
+UNIFORM = ((16, 3, 135502, 100000), (9, 4, 138401, 100000))
+# (omega lower bound, left endpoint, enlarged right endpoint, floor)
+CONDITIONAL = ((5, 6, 432, 1485, 1000), (7, 4, 62208, 1522, 1000))
+
+
+def model_checks():
+    rows = []
+    for r, start, p, q in UNIFORM:
+        end = primorial(r) + start - 1
+        require(single(r, start).x == end, f'unexpected P{r} bottleneck')
+        rows.append((r, end, p, q))
+    for r, start, end, p, q in CONDITIONAL:
+        rows.extend((r, x, p, q) for x in (start, end))
+    results = []
+    for r, x, p, q in rows:
+        score = Score(r, x)
+        require(score.above(p, q), f'failed strict floor {r}*w({x}) > {p}/{q}')
+        results.append(dict(multiplier=r, x=x, strict_floor=[p, q], interval=score.bounds(),
+                            margin_lower=score.bounds()[0] - ceil_div(S*p, q)))
+    return results
+
+
+def lean_spec():
+    names = {16: 'sixteen', 9: 'nine', 5: 'five', 7: 'seven'}
+    lines = ['-- BEGIN numerical checks']
+
+    def check(r, x, p, q, suffix):
+        lines.extend([f'example : M.lt (ofFracM M {p} {q}) (M.mul (ofNatM M {r}) (wM M (ofNatM M {x}))) :=',
+                      f'  {names[r]}_w_{suffix}_gt_{p} M'])
+
+    var = 'variable {α : Type} (M : LogExpModel α)'
+    lines.extend(['section UniformEndpoints', 'open Erdos1203Analytic', var])
+    for r, start, p, q in UNIFORM:
+        lines.extend([f'example : P{r} = {primorial(r)} := rfl',
+                      f'example : N{r} = P{r} + {start-1} := rfl'])
+        check(r, f'N{r}', p, q, f'P{r}_add_{start-1}')
+    lines.extend(['end UniformEndpoints', 'section ConditionalEndpoints', 'open Erdos1203Liminf', var])
+    for r, start, end, p, q in CONDITIONAL:
+        for x in (start, end):
+            check(r, x, p, q, x)
+    lines.extend(['end ConditionalEndpoints', '-- END numerical checks'])
+    return '\n'.join(lines)
+
+
+def comparisons(score):
+    base, improved = (Score(r, primorial(r) + start - 1) for r, start, _, _ in UNIFORM)
+    return dict(interval=score.bounds(), above_1355_over_1000=score.above(1355, 1000),
+                vs_P16_plus_2=score.compare(base), vs_P9_plus_3=score.compare(improved))
+
+
+def summarize(rows, expected):
+    """Compare only the indicated finite scores. A tie must be symbolic."""
+    require(len(rows) == expected > 0, f'incomplete sweep {len(rows)}/{expected}')
+    best = maximum(rows.values())
+    winners = [key for key, score in rows.items() if score == best]
+    runner_upper = max(s.bounds()[1] for s in rows.values() if s != best)
+    gap = best.bounds()[0] - runner_upper
+    require(gap > 0, 'unresolved finite maximum')
+    # Include every evaluated key and its exact score expression in the
+    # replay digest, even if a change leaves the winner unchanged.
+    digest = sha256()
+    for key, score in rows.items():
+        digest.update(f'{key} {score.factor} {score.x}\n'.encode('ascii'))
+    return dict(comparisons(best), count=len(rows), first_best=winners[0], ties=len(winners),
+                gap_lower=gap, scores_sha256=digest.hexdigest())
+
+
+def single(r, start):
+    return endpoint(r, start, primorial(r))
+
+
+def products():
+    """B. Compare integer products only. Small r need no decreasing-w claim."""
+    counts, swaps = {}, {}
+    for r in range(1, 9):
+        smallest, count = None, 0
+        for group in combinations(PRIMES[:20], r):
+            value = prod(group)
+            count += 1
+            if smallest is None or value < smallest:
+                smallest = value
+        require(count == comb(20, r) and smallest == primorial(r), f'bad subset sweep r={r}')
+        counts[r] = count
+    for r in (9, 12, 16, 20, 30, 40):
+        count = 0
+        for p in PRIMES[:r]:
+            for q in PRIMES[r:r+40]:
+                require(primorial(r) // p * q > primorial(r), f'failed swap r={r}')
+                count += 1
+        require(count == 40*r, f'incomplete swaps r={r}')
+        swaps[r] = count
+    require(sum(counts.values()) == 263949 and sum(swaps.values()) == 5080, 'missing products')
+    # At r=1,2 the primorial endpoint P_r+2 is below 16. The bound
+    # already hits its cap r*w(3), regardless of any exchange argument.
+    require(all(single(r, 3).x == 3 for r in (1, 2)), 'failed small-product check')
+    return dict(subsets_first_20=counts, swaps_next_40=swaps)
+
+
+def partitions():
+    """C. Ordered, nonempty consecutive blocks, with one shift per block."""
+    rows = {}
+    for m in (2, 3, 4):
+        splits = {}
+        for cuts in combinations(range(1, 40), m-1):
+            sizes, scores, moduli = [], [], []
+            left = 0
+            for right in (*cuts, 40):
+                r, modulus = right-left, prod(PRIMES[left:right])
+                require(r > 0, 'empty block')
+                sizes.append(r)
+                moduli.append(modulus)
+                scores.append(endpoint(r, 3, modulus))
+                left = right
+            require(sum(sizes) == 40 and prod(moduli) == primorial(40), 'bad block coverage')
+            # Check simultaneous feasibility of the endpoint choices. For
+            # each block n = -3 or -2 mod M according to its own minimum.
+            n = 0
+            for modulus, score in zip(moduli, scores):
+                rest = primorial(40) // modulus
+                n -= score.x * rest * pow(rest, -1, modulus)
+            n %= primorial(40)
+            require(all((n+s.x) % mod == 0 for s, mod in zip(scores, moduli)), 'CRT failed')
+            splits[tuple(sizes)] = maximum(scores)
+        rows[m] = summarize(splits, comb(39, m-1))
+        require(rows[m]['vs_P16_plus_2'] == 0 and rows[m]['ties'] == comb(23, m-2),
+                f'unexpected partition result for m={m}')
+    require(sum(row['count'] for row in rows.values()) == 9919, 'incomplete partitions')
+    return rows
+
+
+def shifts():
+    """D. For n+k = z mod P_s, choose k in [3,P_s+2] by CRT."""
+    reference = {s: single(s, 3) for s in range(1, 40)}
+    results = {}
+    for d in (1, 2):
+        rows, higher = {}, set()
+        for s in range(2, 61):
+            modulus = primorial(s)
+            for a in range(1, s):
+                b = s-a
+                left, right = primorial(a), prod(PRIMES[a:s])
+                require(left*right == modulus, 'bad shift split')
+                z = left * ((-d * pow(left, -1, right)) % right)
+                require(0 <= z < modulus and z % left == (z+d) % right == 0, 'bad CRT residue')
+                # A lower bound on the maximum, without assuming both
+                # individual minima can be attained at the same k.
+                score = maximum([endpoint(a, 3, modulus), endpoint(b, 3+d, modulus)])
+                rows[a, b] = score
+                if s in reference and score.compare(reference[s]) > 0:
+                    higher.add(s)
+        results[d] = dict(summarize(rows, 1770), above_reference_at=sorted(higher))
+        require(results[d]['first_best'] == (20, 1) and results[d]['ties'] == 1
+                and higher == set(range(2, 15)), f'unexpected shift result at d={d}')
+    require(set(results) == {1, 2}, 'missing shift distance')
+    return dict(unshifted_1_to_39=summarize(reference, 39), distances=results)
+
+
+WINDOWS = (3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100,
+           150, 200, 300, 500, 750, 1000, 2000, 5000, 10000, 20000, 30000)
+
+
+def windows():
+    """E. Each p <= K hits at least floor(K/p) of n+3 through n+K+2."""
+    counts, scores = {}, {}
+    for k in WINDOWS:
+        counts[k] = sum(k // p for p in PRIMES if p <= k)
+        scores[k] = endpoint(Fraction(counts[k], k), 3, k)
+    require(counts[30000] == 76455, 'wrong prime incidence sum')
+    row = summarize(scores, 27)
+    require(row['first_best'] == 30000 and row['ties'] == 1, 'unexpected window result')
+    return dict(row, prime_incidences=counts, start=3, end_offset=2)
+
+
+def explore(checks):
+    base, improved = UNIFORM
+    a = {}
+    for r, start, _, _ in UNIFORM:
+        row = summarize({i: single(i, start) for i in range(1, 60)}, 59)
+        require(row['first_best'] == r and row['ties'] == 1, f'unexpected scan at k_min={start}')
+        a[start] = row
+    require(a[base[1]]['vs_P16_plus_2'] == 0 and a[improved[1]]['vs_P16_plus_2'] > 0,
+            'failed comparison of the uniform scores')
+    floors = {f'{p}/{q}': single(16, 3).above(p, q)
+              for p, q in ((27, 20), (169, 125), (677, 500), (1353, 1000), (1355, 1000))}
+    require(all(floors.values()), 'failed P16 threshold comparison')
+    b = products()
+    c = partitions()
+    d = shifts()
+    e = windows()
+    # F. Use the same shifted family, including the left endpoint.
+    f = {}
+    for r in (100, 1000, 10000, 20000):
+        score = single(r, 3)
+        require(score.x - primorial(r) == 2, f'wrong large-r endpoint at r={r}')
+        f[r] = comparisons(score)
+    require(len(f) == 4, 'incomplete large-r samples')
+    return dict(status='finite_checks_passed', primes_up_to_230000=len(PRIMES),
+                scale=S, atanh_terms=TERMS, reduced_log_tail_upper=TAIL,
+                model_endpoint_checks=checks, P16_strict_comparisons=floors,
+                comparators=dict(vs_P16_plus_2='16*w(P16+2)', vs_P9_plus_3='9*w(P9+3)',
+                                 sign='-1 below, 0 equal, 1 above'),
+                exploration=dict(A_r_1_to_59_by_min_shift=a, B_products=b,
+                                 C_first_40_ordered_blocks=c, D_two_groups_2_to_60=d,
+                                 E_sampled_windows=e, F_sampled_P_r_plus_2=f),
+                unresolved=['global optimality', 'unsampled splits, shifts and windows',
+                            'asymptotic limit', 'divergence of F(n)', 'real model instances',
+                            'smooth-pair exclusions for specific cutoffs'])
+
+
+def display(units, places=18):
+    """Truncate a lower bound for display only."""
+    return f'{units//S}.{units%S * 10**places // S:0{places}d}'
+
+
+def report(result, digest):
+    print(f"Prime sieve <=230000 count={len(PRIMES)} p20000={PRIMES[19999]}")
+    print(f"Scale=10^{PLACES} atanh terms={TERMS} reduced log tail <= {TAIL} scaled unit(s)")
+    for row in result['model_endpoint_checks']:
+        p, q = row['strict_floor']
+        print(f"{row['multiplier']}*w({row['x']}) > {p}/{q} margin >= {display(row['margin_lower'])}")
+
+    def show(label, row):
+        print(f"{label} count={row['count']} first_best={row['first_best']} ties={row['ties']} "
+              f"score>={display(row['interval'][0])} >1.355={row['above_1355_over_1000']} "
+              f"vs_P16={row['vs_P16_plus_2']:+d} vs_P9={row['vs_P9_plus_3']:+d}")
+
+    a, b, c, d, e, f = result['exploration'].values()
+    print("Finite score comparisons against 16*w(P16+2) and 9*w(P9+3)")
+    for start, row in a.items():
+        show(f'A r=1..59 k_min={start}', row)
+    print(f"B products only first 20 r=1..8 subsets={sum(b['subsets_first_20'].values())} "
+          f"next 40 r={list(b['swaps_next_40'])} swaps={sum(b['swaps_next_40'].values())}")
+    for m, row in c.items():
+        show(f'C consecutive blocks of 40 m={m}', row)
+    show('D unshifted reference r=1..39', d['unshifted_1_to_39'])
+    for distance, row in d['distances'].items():
+        show(f'D total=2..60 d={distance}', row)
+        print(f"  exceeds same-total reference at {row['above_reference_at']}")
+    show('E sampled [3,K+2]', e)
+    for r, row in f.items():
+        print(f"F sampled r={r} P_r+2 family score>={display(row['interval'][0])}")
+    print('Unresolved: ' + ', '.join(result['unresolved']))
+    print(f"{result['status']} JSON SHA256={digest}")
+
 
 def main():
-    w3 = w_rat(3)
-    print("w(3) =", w3)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument('--lean-spec', action='store_true', help='emit just the checked Lean endpoints')
+    options.add_argument('--output-dir', type=Path, help='save JSON in an existing external directory')
+    args = parser.parse_args()
+    require(sys.flags.optimize == 0, 'run without Python optimization')
+    require(len(PRIMES) == 20437 and PRIMES[19999] == 224737 and PRIMES[-1] == 229981,
+            'wrong prime inventory')
+    checks = model_checks()
+    if args.lean_spec:
+        sys.stdout.buffer.write(lean_spec().encode('utf-8'))
+        return
+    result = explore(checks)
+    data = (json.dumps(result, indent=2, sort_keys=True) + '\n').encode('utf-8')
+    if args.output_dir is not None:
+        directory = args.output_dir.resolve(strict=True)
+        require(not directory.is_relative_to(Path(__file__).resolve().parent),
+                'choose an output directory outside the checkout')
+        path = directory / 'optimize_1203_result.json'
+        with path.open('xb') as stream:
+            stream.write(data)
+        require(path.read_bytes() == data, 'saved JSON mismatch')
+    report(result, sha256(data).hexdigest())
 
-    # ---- (A) single-modulus primorial family ----
-    print("\n=== (A) single-modulus primorial family B(r) = r*min(w(3), w(P_r+2)) ===")
-    best = (Decimal('-Infinity'), None)
-    for r in range(1, 60):
-        P = primorial(r)
-        wp2 = w_rat(P + 2)
-        B = Decimal(r) * min(w3, wp2)
-        if B > best[0]:
-            best = (B, r)
-    print("EXACT OPTIMUM: r* =", best[1], " value =", best[0])
-    assert best[1] == 16, best
-    P16 = primorial(16)
-    exact16 = Decimal(16) * w_rat(P16 + 2)
-    print("P_16 =", P16)
-    print("16 * w(P_16 + 2) =", exact16)
-    print("16 * w(P_16)     =", Decimal(16) * w_rat(P16))
-    # certified floor: 16*w(P16+2) > 27/20 = 1.35 and > 169/125 = 1.352
-    for frac in (Fraction(27, 20), Fraction(169, 125), Fraction(677, 500), Fraction(1353, 1000)):
-        fd = frac_of(frac)
-        print(f"16*w(P16+2) = {exact16}  > {frac} = {fd}  ->  {exact16 > fd}")
-    assert exact16 > frac_of(Fraction(27, 20))
 
-    # ---- (B) non-consecutive prime subsets ----
-    print("\n=== (B) non-consecutive prime subsets (minimize product for fixed r) ===")
-    # Rigorous: for fixed r, the product of r distinct primes is minimized by the
-    # r smallest primes.  Exchange: if q_i (sorted) are r distinct primes then the
-    # i-th smallest q_i >= p_i (the i-th prime), hence prod q_i >= prod p_i = P_r.
-    # Since w is strictly decreasing for x > e^e, a larger product gives a smaller
-    # w(P+2), so the first r primes maximize r*min(w(3), w(P+2)).
-    first20 = PRIMES[:20]
-    import itertools
-    subset_verified = True
-    for r in range(1, 9):  # exhaustive over C(20, r)
-        Pr = primorial(r)
-        min_prod = None
-        for comb in itertools.combinations(first20, r):
-            prod = 1
-            for q in comb:
-                prod *= q
-            if min_prod is None or prod < min_prod:
-                min_prod = prod
-        ok = (min_prod == Pr)
-        subset_verified &= ok
-        print(f"r={r:>2}: min product over {len(list(itertools.combinations(first20, r))):>6} "
-              f"subsets = {min_prod}  equals P_r? {ok}")
-    print("exhaustive (r<=8, over first 20 primes) confirms first-r-primes optimal:",
-          subset_verified)
-    # random structured swap check for larger r (r up to 40): swap one of first r
-    # primes with a larger prime always increases the product
-    swap_increases = True
-    for r in (9, 12, 16, 20, 30, 40):
-        Pr = primorial(r)
-        base = PRIMES[:r]
-        larger = [q for q in PRIMES[r:r + 200] if q > base[-1]]
-        for i in range(r):
-            for q in larger[:40]:
-                alt = list(base)
-                alt[i] = q
-                prod = 1
-                for a in alt:
-                    prod *= a
-                if prod <= Pr:
-                    swap_increases = False
-    print("swap-of-one-prime (larger prime) always increases product:", swap_increases)
-
-    # ---- (C) CRT / multiple disjoint residue classes ----
-    print("\n=== (C) CRT / multiple disjoint residue classes (multi-moduli) ===")
-    # Split a total budget of primes into disjoint groups (sizes r_j, products M_j).
-    # Each group j guarantees, for every n, an admissible k_j with M_j | n + k_j and
-    # 3 <= k_j <= M_j + 2, hence F(n) >= r_j * w(k_j) >= r_j * min(w(3), w(M_j+2)).
-    # The uniform guarantee over all n is  max_j r_j * min(w(3), w(M_j+2)), because
-    # by CRT the residues k_j can be made simultaneously bad (n = -2 mod M_j for all j).
-    # Since this is a max of single-group values and the single-group max is 1.355...
-    # at r=16, splitting cannot strictly beat it.
-    best_crt = (Decimal('-Infinity'), None)
-    total = 40
-    for m in (2, 3, 4):
-        # partitions of 'total' into m positive parts r_1..r_m with consecutive blocks
-        def partitions(n, k, lo=1):
-            if k == 1:
-                yield (n,)
-            else:
-                for first in range(lo, n - (k - 1) * lo + 1):
-                    for rest in partitions(n - first, k - 1, first):
-                        yield (first,) + rest
-        for parts in partitions(total, m):
-            off = 0
-            vals = []
-            for rj in parts:
-                M = 1
-                for q in PRIMES[off:off + rj]:
-                    M *= q
-                off += rj
-                vals.append(Decimal(rj) * min(w3, w_rat(M + 2)))
-            B = max(vals)
-            if B > best_crt[0]:
-                best_crt = (B, parts)
-    print("best over disjoint multi-moduli splits (2..4 groups) =", best_crt)
-    print("=> CRT/multiple residue classes cannot strictly beat 1.3550229...")
-
-    # ---- (D) multi-shift (consecutive and non-consecutive shifts via CRT) ----
-    print("\n=== (D) multi-shift (consecutive shifts via CRT) ===")
-    # t shifts k, k+d1, ..., k+d_{t-1} with t disjoint prime sets (sizes r_j,
-    # products M_j) requiring M_j | n + k + d_j.  By CRT k is determined mod
-    # prod M_j, and the worst n makes k = prod M_j + 2 (largest, smallest w).
-    # F(n) >= max_j r_j * w(k + d_j) >= max_j r_j * w(prod M_j + 2 + max d)
-    #       ~  max_j r_j * w(prod M_j)  <=  (sum r_j) * w(P_{sum r_j} + 2)  <= 1.355...
-    # because prod M_j >= P_{sum r_j} and max_j r_j <= sum r_j, and the single-group
-    # family peaks at r=16.
-    best_shift = (Decimal('-Infinity'), None)
-    total_d = 60
-    # enumerate splits into 2 disjoint groups a, b (a+b = s), evaluate max(a,b)*w(M_a*M_b+2)
-    for s in range(2, total_d + 1):
-        for a in range(1, s):
-            b = s - a
-            Ma = primorial(a)
-            Mb = 1
-            for q in PRIMES[a:a + b]:
-                Mb *= q
-            M = Ma * Mb
-            B = Decimal(max(a, b)) * min(w3, w_rat(M + 2))
-            if B > best_shift[0]:
-                best_shift = (B, (a, b))
-    print("best over 2-group consecutive-shift bounds =", best_shift)
-    # also verify the claimed upper envelope (sum r)*w(P_{sum r}+2) peaks at 16
-    env = [(s, Decimal(s) * min(w3, w_rat(primorial(s) + 2))) for s in range(1, 40)]
-    env_best = max(env, key=lambda t: t[1])
-    print("envelope (sum r)*min(w(3),w(P_{sum r}+2)): peak at r =", env_best[0], "value =", env_best[1])
-    print("=> multi-shift (any shift distances) cannot strictly beat 1.3550229...")
-
-    # ---- (E) sieve / averaging over a window ----
-    print("\n=== (E) sieve / window-average bound ===")
-    # For a window [n+1, n+K], sum_{m=1..K} omega(n+m) >= sum_{p<=K} floor(K/p) =: S(K)
-    # (each prime p<=K divides at least floor(K/p) members of the window), so
-    # max_m omega(n+m) >= S(K)/K, and F(n) >= (S(K)/K) * min(w(3), w(K)).
-    Kmax = 30000
-    # S(K) = sum_{p<=K} floor(K/p); evaluate directly on a log-spaced set of K.
-    def S_of(K):
-        return sum(K // p for p in PRIMES if p <= K)
-    best_sieve = (Decimal('-Infinity'), None)
-    Ks = sorted(set([3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100,
-                     150, 200, 300, 500, 750, 1000, 2000, 5000, 10000, 20000, 30000]))
-    for K in Ks:
-        B = (Decimal(S_of(K)) / Decimal(K)) * min(w3, w_rat(K))
-        if B > best_sieve[0]:
-            best_sieve = (B, K)
-    print("best sieve/window bound over sampled K =", best_sieve)
-    print("=> sieve/window bound is far below 1.3550229... (max omega ~ log log K << 16)")
-
-    # ---- (F) asymptotic liminf ----
-    print("\n=== (F) asymptotic liminf ===")
-    # log P_r = theta(p_r) ~ p_r, log log P_r ~ log p_r ~ log(r log r),
-    # so r * w(P_r) ~ r * log(r log r)/(r log r) = log(r log r)/log r -> 1.
-    # The finite elementary optimum is at r=16; the family tends to 1 from above.
-    for r in (100, 1000, 10000, 20000):
-        P = primorial(r)
-        B = Decimal(r) * w_rat(P)
-        print(f"r={r:>6}: r*w(P_r) = {B}")
-    print("=> liminf of the elementary bound as r->infinity is 1 (from above).")
-    print("=> the uniform bound 16*w(P16+2) > 1.355 holds for every n >= 1 (uniform);")
-    print("   beating it for the liminf (large n) would require new progress on the")
-    print("   open conjecture F(n) -> infinity, which no elementary method here achieves.")
-
-    # ---- final verdict + machine-readable output ----
-    print("\n=== final verdict ===")
-    print("No tested elementary strategy (A)-(F) strictly beats 16*w(P16+2) =",
-          exact16, "> 27/20 = 1.35.")
-
-    out = {
-        "id": "ERDOS 1203",
-        "kind": "BOUND_TIGHTENING",
-        "status": "PARTIAL",
-        "optimum_r": best[1],
-        "P16": P16,
-        "uniform_bound": str(exact16),
-        "uniform_bound_beats_1_35": bool(exact16 > frac_of(Fraction(27, 20))),
-        "lean_floor": "169/2000",  # 16 * 169/2000 = 1.352 > 1.35
-        "strategies_tested": {
-            "A_single_primorial": {"optimum_r": best[1], "value": str(best[0])},
-            "B_non_consecutive_subsets": {"first_r_primes_optimal": bool(subset_verified and swap_increases)},
-            "C_crt_multi_moduli": {"best": [str(best_crt[0]), list(best_crt[1])] if best_crt[1] else None},
-            "D_multi_shift": {"best": [str(best_shift[0]), list(best_shift[1])] if best_shift[1] else None},
-            "E_sieve_window": {"best": [str(best_sieve[0]), best_sieve[1]]},
-            "F_liminf": {"elementary_liminf": 1, "peak_r": 16},
-        },
-        "beats_1_355": False,
-        "asymptotic_liminf": 1,
-    }
-    with open("optimize_1203_result.json", "w") as f:
-        json.dump(out, f, indent=2)
-    print("\nwrote optimize_1203_result.json")
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError) as error:
+        sys.exit(f'FAILED: {error}')
