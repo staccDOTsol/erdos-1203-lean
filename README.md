@@ -1,3 +1,5 @@
+> **Support independent research (one-time or monthly):** [Sponsor on GitHub Sponsors](https://github.com/sponsors/staccDOTsol)
+
 # Erdős #1203 · Uniform lower bounds in Lean 4
 
 **For every natural number `n`, the analytic model gives a witness with score strictly above `138401/100000`.** The underlying arithmetic existence proof uses only Lean core. The analytic results take explicit logarithm and exponential hypotheses. This repository does not establish divergence of `F(n)`, an optimal uniform constant, or an exact value of `F(0)`.
